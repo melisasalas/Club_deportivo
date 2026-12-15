@@ -1,0 +1,20 @@
+@startuml
+left to right direction
+actor Secretaria
+rectangle "Sistema de cuotas en mora" {
+  usecase "Registrar socio" as UC1
+  usecase "Configurar tolerancia" as UC2
+  usecase "Registrar cuota" as UC3
+  usecase "Registrar pago" as UC4
+  usecase "Consultar saldo" as UC5
+  usecase "Consultar alertas" as UC6
+  usecase "Ver panel y resumen" as UC7
+}
+Secretaria --> UC1
+Secretaria --> UC2
+Secretaria --> UC3
+Secretaria --> UC4
+Secretaria --> UC5
+Secretaria --> UC6
+Secretaria --> UC7
+@enduml

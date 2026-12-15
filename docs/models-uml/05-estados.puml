@@ -1,0 +1,11 @@
+@startuml
+[*] --> Registrada : emitir cuota
+Registrada --> Vencida : llega fecha de vencimiento
+Registrada --> Pagada : registrar pago antes del vencimiento
+Vencida --> Pagada : registrar pago
+Pagada --> [*]
+note right of Vencida
+Una cuota vencida y sin pago
+cuenta para el saldo del socio.
+end note
+@enduml

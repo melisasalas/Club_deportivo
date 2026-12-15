@@ -1,0 +1,13 @@
+@startuml
+start
+:Secretaria ingresa al sistema;
+:Selecciona registrar socio;
+:Completa nombre y tolerancia;
+if (¿Datos válidos?) then (Sí)
+  :Guardar socio en PostgreSQL;
+  :Mostrar confirmación;
+else (No)
+  :Mostrar mensaje de validación;
+endif
+stop
+@enduml

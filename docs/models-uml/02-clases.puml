@@ -1,0 +1,38 @@
+@startuml
+class Socio {
+  +id: UUID
+  +nombre: string
+  +cuotasTolerancia: int?
+}
+class Cuota {
+  +id: UUID
+  +socioId: UUID
+  +periodo: string
+  +vencimiento: Date
+}
+class Pago {
+  +id: UUID
+  +cuotaId: UUID
+  +fecha: Date
+}
+class SaldoSocio {
+  +socioId: UUID
+  +cuotasVencidas: int
+}
+class AlertaSocio {
+  +socioId: UUID
+  +cuotasVencidas: int
+  +tolerancia: int
+  +brecha: int
+}
+Socio "1" -- "0..*" Cuota
+Cuota "1" -- "0..1" Pago
+Socio ..> SaldoSocio : saldo derivado
+SaldoSocio ..> AlertaSocio : evalúa umbral
+note right of AlertaSocio
+Alerta cuando:
+cuotasVencidas > tolerancia
+Si tolerancia es NULL,
+no genera alerta.
+end note
+@enduml

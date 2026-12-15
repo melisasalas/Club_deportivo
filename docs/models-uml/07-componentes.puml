@@ -1,0 +1,25 @@
+@startuml
+package "Aplicación MVC" {
+  [SociosController]
+  [CuotasController]
+  [PagosController]
+  [DashboardController]
+  [SocioService]
+  [CuotaService]
+  [PagoService]
+  [ReporteService]
+  [Modelos y DTOs]
+}
+database "PostgreSQL" as DB
+[SociosController] --> [SocioService]
+[CuotasController] --> [CuotaService]
+[PagosController] --> [PagoService]
+[DashboardController] --> [ReporteService]
+[SocioService] --> DB
+[CuotaService] --> DB
+[PagoService] --> DB
+[ReporteService] --> DB
+[SociosController] ..> [Modelos y DTOs]
+[CuotasController] ..> [Modelos y DTOs]
+[PagosController] ..> [Modelos y DTOs]
+@enduml

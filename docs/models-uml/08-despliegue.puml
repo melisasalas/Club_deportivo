@@ -1,0 +1,13 @@
+@startuml
+node "Equipo de la secretaria" {
+  artifact "Navegador web" as Browser
+}
+node "Servidor de aplicación" {
+  artifact "ASP.NET Core MVC\n.NET 10" as App
+}
+node "Servidor de base de datos" {
+  database "PostgreSQL" as DB
+}
+Browser --> App : HTTP
+App --> DB : SQL / Npgsql
+@enduml

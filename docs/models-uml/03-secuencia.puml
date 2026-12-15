@@ -1,0 +1,12 @@
+@startuml
+actor Secretaria
+participant "SociosController" as C
+participant "SocioService" as S
+database "PostgreSQL" as DB
+Secretaria -> C : Registrar socio(datos)
+C -> S : CrearSocio(datos)
+S -> DB : INSERT socio
+DB --> S : socio creado
+S --> C : resultado
+C --> Secretaria : Confirmación
+@enduml

@@ -1,0 +1,26 @@
+@startuml
+object "socioA:Socio" as A {
+  id = A
+  nombre = Socio A
+  cuotasTolerancia = 1
+}
+object "cuotaA1:Cuota" as C1 {
+  periodo = 2026-09
+  vencimiento = 2026-09-10
+}
+object "cuotaA2:Cuota" as C2 {
+  periodo = 2026-10
+  vencimiento = 2026-10-10
+}
+object "cuotaA3:Cuota" as C3 {
+  periodo = 2026-11
+  vencimiento = 2026-11-10
+}
+A -- C1
+A -- C2
+A -- C3
+note bottom
+Ejemplo: Socio A tiene 3 cuotas vencidas impagas
+y tolerancia 1. Brecha = 2. Genera alerta.
+end note
+@enduml

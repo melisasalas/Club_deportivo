@@ -1,0 +1,43 @@
+@startuml
+package "Presentación MVC" {
+  package "Controllers" {
+    [SociosController]
+    [CuotasController]
+    [PagosController]
+    [DashboardController]
+  }
+  package "Views" {
+    [Socios]
+    [Cuotas]
+    [Pagos]
+    [Panel de alertas]
+  }
+}
+package "Lógica del negocio" {
+  [SocioService]
+  [CuotaService]
+  [PagoService]
+  [ReporteService]
+}
+package "Modelos y transferencia" {
+  [Entidades]
+  [ViewModels]
+  [DTOs]
+}
+package "Acceso a datos" {
+  [Data]
+}
+database "PostgreSQL" as DB
+[SociosController] --> [SocioService]
+[CuotasController] --> [CuotaService]
+[PagosController] --> [PagoService]
+[DashboardController] --> [ReporteService]
+[SocioService] --> [Data]
+[CuotaService] --> [Data]
+[PagoService] --> [Data]
+[ReporteService] --> [Data]
+[Data] --> DB
+[Controllers] ..> [DTOs]
+[Controllers] ..> [ViewModels]
+[SocioService] ..> [Entidades]
+@enduml
