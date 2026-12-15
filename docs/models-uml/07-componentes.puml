@@ -1,25 +1,99 @@
-@startuml
-package "Aplicaci�n MVC" {
-  [SociosController]
-  [CuotasController]
-  [PagosController]
-  [DashboardController]
-  [SocioService]
-  [CuotaService]
-  [PagoService]
-  [ReporteService]
-  [Modelos y DTOs]
+
+@startuml 07-componentes
+
+title Diagrama de Componentes\nASP.NET Core MVC + PostgreSQL
+
+set separator none
+
+skinparam shadowing false
+skinparam componentStyle uml2
+skinparam defaultFontColor #70465D
+skinparam ArrowColor #D98BAF
+
+skinparam component {
+  BackgroundColor #FFF0F5
+  BorderColor #E8A0BF
+  ArrowColor #D98BAF
+  FontColor #70465D
 }
-database "PostgreSQL" as DB
-[SociosController] --> [SocioService]
-[CuotasController] --> [CuotaService]
-[PagosController] --> [PagoService]
-[DashboardController] --> [ReporteService]
-[SocioService] --> DB
-[CuotaService] --> DB
-[PagoService] --> DB
-[ReporteService] --> DB
-[SociosController] ..> [Modelos y DTOs]
-[CuotasController] ..> [Modelos y DTOs]
-[PagosController] ..> [Modelos y DTOs]
+
+skinparam package {
+  BackgroundColor #F3E8FF
+  BorderColor #D8B4E2
+  FontColor #70465D
+}
+
+skinparam node {
+  BackgroundColor #FFFAFC
+  BorderColor #E8A0BF
+  FontColor #70465D
+}
+
+package "ClubDeportivo.Mvc" {
+
+  package "Interfaz" {
+    [Vistas Razor\n(Views/*.cshtml)] as Vistas
+    [Recursos estáticos\n(wwwroot/css, wwwroot/js)] as Static
+  }
+
+  package "Controladores" {
+    [SociosController] as CSoc
+    [CuotasController] as CCuo
+    [PagosController] as CPag
+    [PanelController] as CPan
+  }
+
+  package "Lógica de negocio" {
+    [SocioService] as SSoc
+    [CuotaService] as SCuo
+    [PagoService] as SPag
+    [CobroService] as SCob
+  }
+
+  package "Modelos" {
+    component "Entidades y ViewModels\n(Socio, Cuota, Pago,\nSaldoSocioVM, ResumenCobroVM)" as ModelosC
+  }
+
+  package "Acceso a datos" {
+    [ClubDbContext] as Ctx
+  }
+
+  [Program.cs\n(configuración, DI, rutas)] as Prog
+}
+
+node "PostgreSQL" as PG <<base de datos>> {
+  [Tablas: socio, cuota, pago] as Tablas
+  [Vistas SQL: vw_saldo_socio,\nvw_alertas] as Vistas_SQL
+}
+
+Vistas ..> Static
+
+Vistas --> CSoc
+Vistas --> CCuo
+Vistas --> CPag
+Vistas --> CPan
+
+CSoc --> SSoc
+CCuo --> SCuo
+CPag --> SPag
+CPan --> SCob
+
+SSoc --> Ctx
+SCuo --> Ctx
+SPag --> Ctx
+SCob --> Ctx
+
+SSoc ..> ModelosC
+SCuo ..> ModelosC
+SPag ..> ModelosC
+SCob ..> ModelosC
+Ctx ..> ModelosC
+
+Ctx --> Tablas : Npgsql\n(cadena de conexión\nen variable de entorno)
+
+Ctx --> Vistas_SQL : consulta de solo lectura
+
+Prog ..> Ctx : registra
+Prog ..> CSoc : enruta
+
 @enduml

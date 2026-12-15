@@ -1,12 +1,105 @@
-@startuml
-actor Secretaria
-participant "SociosController" as C
-participant "SocioService" as S
+
+@startuml 04-secuencia
+title Diagrama de Secuencia\nRegistrar pago y rechazar un segundo pago de la misma cuota
+
+skinparam shadowing false
+skinparam sequenceMessageAlign left
+skinparam defaultFontColor #70465D
+
+skinparam sequence {
+  ParticipantBackgroundColor #FFF0F5
+  ParticipantBorderColor #E8A0BF
+  LifeLineBorderColor #D98BAF
+  ArrowColor #D98BAF
+  GroupBackgroundColor #FFFAFC
+  GroupBorderColor #E8A0BF
+  GroupFontColor #70465D
+  DividerBackgroundColor #F3E8FF
+  DividerBorderColor #D8B4E2
+}
+
+skinparam actor {
+  BackgroundColor #F3E8FF
+  BorderColor #D8B4E2
+  FontColor #70465D
+}
+
+skinparam database {
+  BackgroundColor #F3E8FF
+  BorderColor #D8B4E2
+  FontColor #70465D
+}
+
+skinparam note {
+  BackgroundColor #FFF5D9
+  BorderColor #E9C98B
+  FontColor #70465D
+}
+
+autonumber
+
+actor Secretario
+participant "Vista\nPagos/Create.cshtml" as V
+participant "PagosController" as C
+participant "PagoService" as S
+participant "ClubDbContext" as D
 database "PostgreSQL" as DB
-Secretaria -> C : Registrar socio(datos)
-C -> S : CrearSocio(datos)
-S -> DB : INSERT socio
-DB --> S : socio creado
-S --> C : resultado
-C --> Secretaria : Confirmaci�n
+
+Secretario -> V : Completa cuota, fecha y monto
+V -> C : POST /Pagos/Create
+activate C
+
+C -> S : Registrar(cuotaId, fecha, monto)
+activate S
+
+S -> S : Validar monto > 0 y fecha válida (RN-03)
+
+alt Datos inválidos
+  S --> C : Resultado(Exito=false, "Datos inválidos")
+
+else Datos válidos
+
+  S -> D : Cuotas.Find(cuotaId)
+  D -> DB : SELECT cuota
+  DB --> D : cuota
+  D --> S : cuota
+
+  alt Cuota inexistente
+    S --> C : Resultado(Exito=false, "La cuota no existe")
+
+  else Cuota existe
+
+    S -> D : Pagos.Any(p => p.CuotaId == cuotaId)
+    D -> DB : SELECT 1 FROM pago WHERE cuota_id = ?
+    DB --> D : existe / no existe
+    D --> S : bool
+
+    alt Cuota sin pago (primer pago)
+
+      S -> D : Pagos.Add(pago) + SaveChanges()
+      D -> DB : INSERT INTO pago
+      DB --> D : OK
+      S --> C : Resultado(Exito=true, "Pago registrado")
+
+    else Cuota ya pagada (segundo pago)
+
+      note over S, DB
+        RN-02: no se ejecuta INSERT.
+        Datos y saldo permanecen sin cambios.
+        (La restricción UNIQUE(cuota_id) también protege la BD.)
+      end note
+
+      S --> C : Resultado(Exito=false, "La cuota ya fue pagada")
+
+    end
+  end
+end
+
+deactivate S
+
+C --> V : Vista con mensaje (éxito o error)
+deactivate C
+
+V --> Secretario : Muestra resultado
+
 @enduml

@@ -1,20 +1,92 @@
-@startuml
+
+@startuml 01-casos-de-uso
+title Diagrama de Casos de Uso\nP-07 · Club deportivo — Cuotas en mora
+
 left to right direction
-actor Secretaria
-rectangle "Sistema de cuotas en mora" {
-  usecase "Registrar socio" as UC1
-  usecase "Configurar tolerancia" as UC2
-  usecase "Registrar cuota" as UC3
-  usecase "Registrar pago" as UC4
-  usecase "Consultar saldo" as UC5
-  usecase "Consultar alertas" as UC6
-  usecase "Ver panel y resumen" as UC7
+
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam defaultFontColor #70465D
+
+skinparam rectangle {
+  BackgroundColor #FFFAFC
+  BorderColor #E8A0BF
+  FontColor #70465D
 }
-Secretaria --> UC1
-Secretaria --> UC2
-Secretaria --> UC3
-Secretaria --> UC4
-Secretaria --> UC5
-Secretaria --> UC6
-Secretaria --> UC7
+
+skinparam package {
+  BackgroundColor #F3E8FF
+  BorderColor #D8B4E2
+  FontColor #70465D
+}
+
+skinparam usecase {
+  BackgroundColor #FFF0F5
+  BorderColor #E8A0BF
+  ArrowColor #D98BAF
+  FontColor #70465D
+}
+
+skinparam note {
+  BackgroundColor #FFF5D9
+  BorderColor #E9C98B
+  FontColor #70465D
+}
+
+skinparam ArrowColor #D98BAF
+
+actor "Secretario\ndel club" as SEC
+
+rectangle "Sistema de Cuotas en Mora (ASP.NET Core MVC)" {
+  package "Sprint 1 · Corte vertical" #F3E8FF {
+    usecase "UC-01\nRegistrar socio\n(H1)" as UC1
+    usecase "UC-02\nRegistrar cuota emitida\n(H2)" as UC2
+    usecase "UC-03\nRegistrar pago\n(H3)" as UC3
+    usecase "UC-04\nConsultar saldo derivado\n(H4)" as UC4
+    usecase "Validar datos\n(RN-03)" as VAL
+    usecase "Rechazar pago duplicado\n(RN-02)" as REC
+    usecase "Calcular saldo desde\ncuotas y pagos (RN-01)" as CALC
+  }
+
+  package "Sprint 2 · Alertas y panel" #F3E8FF {
+    usecase "UC-05\nConfigurar tolerancia\n(H5)" as UC5
+    usecase "UC-06\nConsultar alertas y brechas\n(H6)" as UC6
+    usecase "UC-07\nVer panel ordenado\npor brecha (H7)" as UC7
+    usecase "UC-08\nVer resumen de cobro\n(H8)" as UC8
+    usecase "Evaluar alerta\n(RN-04, RN-05)" as EVAL
+  }
+}
+
+SEC --> UC1
+SEC --> UC2
+SEC --> UC3
+SEC --> UC4
+SEC --> UC5
+SEC --> UC6
+SEC --> UC7
+SEC --> UC8
+
+UC1 .> VAL : <<include>>
+UC2 .> VAL : <<include>>
+UC3 .> VAL : <<include>>
+UC5 .> VAL : <<include>>
+REC .> UC3 : <<extend>>
+UC4 .> CALC : <<include>>
+UC6 .> CALC : <<include>>
+UC6 .> EVAL : <<include>>
+UC7 .> UC6 : <<include>>
+UC8 .> UC6 : <<include>>
+
+note right of REC
+  Se rechaza con mensaje claro
+  y no altera datos ni saldo.
+end note
+
+note bottom of EVAL
+  alerta = saldo > tolerancia
+  brecha = saldo − tolerancia
+  tolerancia NULL → sin alerta
+end note
+
 @enduml

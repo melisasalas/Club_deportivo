@@ -1,11 +1,43 @@
-@startuml
-[*] --> Registrada : emitir cuota
-Registrada --> Vencida : llega fecha de vencimiento
-Registrada --> Pagada : registrar pago antes del vencimiento
-Vencida --> Pagada : registrar pago
+
+@startuml 06-estados
+
+title Diagrama de Estados — Cuota
+
+skinparam shadowing false
+skinparam defaultFontColor #70465D
+
+skinparam state {
+  BackgroundColor #FFF0F5
+  BorderColor #E8A0BF
+  ArrowColor #D98BAF
+  FontColor #70465D
+  StartColor #D98BAF
+  EndColor #D98BAF
+}
+
+skinparam note {
+  BackgroundColor #FFF5D9
+  BorderColor #E9C98B
+  FontColor #70465D
+}
+
+[*] --> Pendiente : emitir cuota\n[datos válidos (RN-03)]
+
+state Pendiente : Cuota emitida sin pago asociado.\nSi fechaVencimiento < fecha de corte\nse cuenta como vencida impaga (saldo).
+
+state Pagada : Existe exactamente un pago\nasociado a la cuota.\nYa no suma al saldo.
+
+Pendiente --> Pagada : registrarPago(fecha, monto)\n[monto > 0 ∧ sin pago previo]
+
+Pendiente --> Pendiente : registrarPago inválido\n[datos inválidos] / rechazar
+
+Pagada --> Pagada : registrarPago\n[ya pagada] / rechazar (RN-02)
+
 Pagada --> [*]
-note right of Vencida
-Una cuota vencida y sin pago
-cuenta para el saldo del socio.
+
+note bottom of Pagada
+  "Vencida" no es un estado persistido:
+  se deriva de fechaVencimiento vs fecha de corte.
 end note
+
 @enduml

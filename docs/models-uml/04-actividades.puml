@@ -1,13 +1,140 @@
-@startuml
+
+@startuml 05-actividades
+
+title Diagrama de Actividades\nEmisión de cuota, pago y consulta de mora
+
+skinparam shadowing false
+skinparam defaultFontColor #70465D
+
+skinparam activity {
+  BackgroundColor #FFF0F5
+  BorderColor #E8A0BF
+  ArrowColor #D98BAF
+  FontColor #70465D
+  DiamondBackgroundColor #F3E8FF
+  DiamondBorderColor #D8B4E2
+}
+
+skinparam ActivityDiamondBackgroundColor #FFF5D9
+skinparam ActivityDiamondBorderColor #E9C98B
+
+skinparam note {
+  BackgroundColor #FFF5D9
+  BorderColor #E9C98B
+  FontColor #70465D
+}
+
+skinparam partition {
+  BackgroundColor #F3E8FF
+  BorderColor #D8B4E2
+  FontColor #70465D
+}
+
+skinparam ArrowColor #D98BAF
+
+|Secretario|
 start
-:Secretaria ingresa al sistema;
-:Selecciona registrar socio;
-:Completa nombre y tolerancia;
-if (�Datos v�lidos?) then (S�)
-  :Guardar socio en PostgreSQL;
-  :Mostrar confirmaci�n;
-else (No)
-  :Mostrar mensaje de validaci�n;
+
+:Registrar cuota para un socio
+(período, vencimiento, monto);
+
+|Sistema MVC|
+
+if (¿Socio existe, monto > 0\ny fecha válida?) then (sí)
+
+  |PostgreSQL|
+  :INSERT cuota (pendiente);
+
+else (no)
+
+  |Sistema MVC|
+  :Mostrar mensaje de error;
+
+  note right
+    No se inserta nada
+    (RN-02, RN-03)
+  end note
+
+  stop
+
 endif
+
+|Secretario|
+
+:Registrar pago de una cuota
+(cuota, fecha, monto);
+
+|Sistema MVC|
+
+if (¿Datos válidos?) then (sí)
+
+  |PostgreSQL|
+
+  if (¿La cuota ya tiene pago?) then (no)
+
+    :INSERT pago;
+
+    |Sistema MVC|
+    :Mostrar "Pago registrado";
+
+  else (sí)
+
+    |Sistema MVC|
+    :Rechazar: "La cuota ya fue pagada";
+
+    note right
+      Sin cambios en datos
+      ni saldo
+    end note
+
+  endif
+
+else (no)
+
+  |Sistema MVC|
+  :Mostrar mensaje de error;
+
+endif
+
+|Secretario|
+
+:Consultar mora (saldos / alertas / panel);
+
+|PostgreSQL|
+
+:Calcular desde la vista SQL:
+cuotas vencidas sin pago por socio (RN-01);
+
+|Sistema MVC|
+
+:Para cada socio: brecha = saldo − tolerancia;
+
+if (¿Tolerancia NULL?) then (sí)
+
+  :Sin alerta (RN-05);
+
+else (no)
+
+  if (¿saldo > tolerancia?) then (sí)
+
+    :Socio en alerta con brecha;
+
+  else (no)
+
+    :Sin alerta (la igualdad no alerta, RN-04);
+
+  endif
+
+endif
+
+:Ordenar alertas por brecha descendente;
+
+:Calcular resumen: N.º de socios en alerta\ny brecha total;
+
+|Secretario|
+
+:Visualizar panel y resumen de cobro;
+
 stop
+
 @enduml

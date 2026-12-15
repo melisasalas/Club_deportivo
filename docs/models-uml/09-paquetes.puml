@@ -1,43 +1,72 @@
-@startuml
-package "Presentación MVC" {
-  package "Controllers" {
-    [SociosController]
-    [CuotasController]
-    [PagosController]
-    [DashboardController]
+
+@startuml 08-paquetes
+
+title Diagrama de Paquetes\nOrganizaciÃ³n lÃ³gica de carpetas y namespaces MVC
+
+set separator none
+
+skinparam shadowing false
+skinparam packageStyle folder
+skinparam defaultFontColor #70465D
+skinparam ArrowColor #D98BAF
+
+skinparam package {
+  BackgroundColor #FFF0F5
+  BorderColor #E8A0BF
+  ArrowColor #D98BAF
+  FontColor #70465D
+}
+
+package "ClubDeportivo.Mvc" as ROOT {
+
+  package "Controllers" as PC {
   }
-  package "Views" {
-    [Socios]
-    [Cuotas]
-    [Pagos]
-    [Panel de alertas]
+
+  package "Models" as PM {
+    package "Entities" as PME
+    package "ViewModels" as PMV
+  }
+
+  package "Views" as PV {
+    package "Socios" as PVS
+    package "Cuotas" as PVC
+    package "Pagos" as PVP
+    package "Panel" as PVPa
+    package "Shared" as PVSh
+  }
+
+  package "Services" as PS
+  package "Data" as PD
+
+  package "wwwroot" as PW {
+    package "css"
+    package "js"
   }
 }
-package "Lógica del negocio" {
-  [SocioService]
-  [CuotaService]
-  [PagoService]
-  [ReporteService]
+
+package "database (scripts SQL)" as DBS {
+  package "001-schema.sql" as S1
+  package "002-seed.sql" as S2
+  package "003-views.sql" as S3
 }
-package "Modelos y transferencia" {
-  [Entidades]
-  [ViewModels]
-  [DTOs]
+
+package "docs" as DOCS {
+  package "models-uml (.puml)"
+  package "uml (.png)"
+  package "scrum"
 }
-package "Acceso a datos" {
-  [Data]
-}
-database "PostgreSQL" as DB
-[SociosController] --> [SocioService]
-[CuotasController] --> [CuotaService]
-[PagosController] --> [PagoService]
-[DashboardController] --> [ReporteService]
-[SocioService] --> [Data]
-[CuotaService] --> [Data]
-[PagoService] --> [Data]
-[ReporteService] --> [Data]
-[Data] --> DB
-[Controllers] ..> [DTOs]
-[Controllers] ..> [ViewModels]
-[SocioService] ..> [Entidades]
+
+PC ..> PS : usa
+PC ..> PM : usa
+PC ..> PV : retorna vistas
+
+PV ..> PM : modelos tipados
+PV ..> PW : recursos
+
+PS ..> PD : usa
+PS ..> PM : usa
+
+PD ..> PM : mapea
+PD ..> DBS : esquema y vistas\n(PostgreSQL)
+
 @enduml

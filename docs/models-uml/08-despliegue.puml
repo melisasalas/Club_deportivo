@@ -1,13 +1,71 @@
-@startuml
-node "Equipo de la secretaria" {
-  artifact "Navegador web" as Browser
+
+@startuml 09-despliegue
+
+title Diagrama de Despliegue
+
+skinparam shadowing false
+skinparam defaultFontColor #70465D
+skinparam ArrowColor #D98BAF
+
+skinparam node {
+  BackgroundColor #F3E8FF
+  BorderColor #D8B4E2
+  FontColor #70465D
 }
-node "Servidor de aplicaci髇" {
-  artifact "ASP.NET Core MVC\n.NET 10" as App
+
+skinparam artifact {
+  BackgroundColor #FFF0F5
+  BorderColor #E8A0BF
+  FontColor #70465D
 }
-node "Servidor de base de datos" {
-  database "PostgreSQL" as DB
+
+skinparam database {
+  BackgroundColor #FFF0F5
+  BorderColor #E8A0BF
+  FontColor #70465D
 }
-Browser --> App : HTTP
-App --> DB : SQL / Npgsql
+
+skinparam note {
+  BackgroundColor #FFF5D9
+  BorderColor #E9C98B
+  FontColor #70465D
+}
+
+node "PC del secretario" <<dispositivo>> {
+
+  node "Navegador web" <<entorno de ejecuci贸n>> {
+
+    artifact "HTML + CSS + JavaScript" as Front
+
+  }
+}
+
+node "Servidor de aplicaci贸n\n(equipo de desarrollo / local)" <<dispositivo>> {
+
+  node ".NET 8 Runtime 路 Kestrel" <<entorno de ejecuci贸n>> {
+
+    artifact "ClubDeportivo.Mvc.dll\n(ASP.NET Core MVC)" as App
+
+  }
+}
+
+node "Servidor de base de datos\n(equipo de desarrollo / local)" <<dispositivo>> {
+
+  node "PostgreSQL" <<entorno de ejecuci贸n>> {
+
+    database "club_cuotas_mora\n(tablas + vistas SQL)" as DB
+
+  }
+}
+
+Front --> App : HTTP/HTTPS\n(puerto configurable, ej. 5000/5001)
+
+App --> DB : Npgsql 路 TCP 5432\n(cadena de conexi贸n por variable de entorno)
+
+note bottom of App
+  Docker (compose.yaml / Dockerfile) es opcional:
+  si se usa, App y PostgreSQL se ejecutan
+  como contenedores en la misma red.
+end note
+
 @enduml

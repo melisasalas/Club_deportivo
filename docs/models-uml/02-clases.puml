@@ -1,38 +1,168 @@
-@startuml
-class Socio {
-  +id: UUID
-  +nombre: string
-  +cuotasTolerancia: int?
+
+@startuml 02-clases
+title Diagrama de Clases (MVC)\nP-07 · Club deportivo — Cuotas en mora
+
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontColor #70465D
+skinparam ArrowColor #D98BAF
+
+set separator none
+hide empty members
+
+skinparam class {
+  BackgroundColor #FFFAFC
+  BorderColor #E8A0BF
+  ArrowColor #D98BAF
+  FontColor #70465D
 }
-class Cuota {
-  +id: UUID
-  +socioId: UUID
-  +periodo: string
-  +vencimiento: Date
+
+skinparam package {
+  BackgroundColor #F3E8FF
+  BorderColor #D8B4E2
+  FontColor #70465D
 }
-class Pago {
-  +id: UUID
-  +cuotaId: UUID
-  +fecha: Date
+
+skinparam note {
+  BackgroundColor #FFF5D9
+  BorderColor #E9C98B
+  FontColor #70465D
 }
-class SaldoSocio {
-  +socioId: UUID
-  +cuotasVencidas: int
+
+package "ClubDeportivo.Mvc.Models" <<Rectangle>> {
+  class Socio <<entity>> {
+    + Id : int
+    + Nombre : string  {unique}
+    + CuotasTolerancia : int?   <<NULL = sin alerta>>
+    + Cuotas : List<Cuota>
+  }
+
+  class Cuota <<entity>> {
+    + Id : int
+    + SocioId : int
+    + Periodo : string
+    + FechaVencimiento : DateOnly
+    + Monto : decimal   {> 0}
+    + Pago : Pago?
+    + EstaPagada() : bool
+    + EstaVencida(fechaCorte : DateOnly) : bool
+  }
+
+  class Pago <<entity>> {
+    + Id : int
+    + CuotaId : int   {unique}
+    + FechaPago : DateOnly
+    + Monto : decimal   {> 0}
+  }
+
+  class SaldoSocioVM <<view model / vista SQL>> {
+    + SocioId : int
+    + Nombre : string
+    + CuotasVencidasImpagas : int   <<derivado>>
+    + CuotasTolerancia : int?
+    + EnAlerta : bool
+    + Brecha : int
+  }
+
+  class ResumenCobroVM <<view model>> {
+    + SociosEnAlerta : int
+    + BrechaTotal : int
+  }
 }
-class AlertaSocio {
-  +socioId: UUID
-  +cuotasVencidas: int
-  +tolerancia: int
-  +brecha: int
+
+package "ClubDeportivo.Mvc.Data" <<Rectangle>> {
+  class ClubDbContext {
+    + Socios : DbSet<Socio>
+    + Cuotas : DbSet<Cuota>
+    + Pagos : DbSet<Pago>
+    + SaldosSocio : DbSet<SaldoSocioVM>
+  }
 }
-Socio "1" -- "0..*" Cuota
-Cuota "1" -- "0..1" Pago
-Socio ..> SaldoSocio : saldo derivado
-SaldoSocio ..> AlertaSocio : eval�a umbral
-note right of AlertaSocio
-Alerta cuando:
-cuotasVencidas > tolerancia
-Si tolerancia es NULL,
-no genera alerta.
+
+package "ClubDeportivo.Mvc.Services" <<Rectangle>> {
+  class SocioService {
+    + Registrar(nombre : string) : Resultado
+    + ConfigurarTolerancia(socioId : int, tolerancia : int?) : Resultado
+  }
+
+  class CuotaService {
+    + Emitir(socioId : int, periodo : string, vencimiento : DateOnly, monto : decimal) : Resultado
+  }
+
+  class PagoService {
+    + Registrar(cuotaId : int, fecha : DateOnly, monto : decimal) : Resultado
+  }
+
+  class CobroService {
+    + ObtenerSaldos() : List<SaldoSocioVM>
+    + ObtenerAlertas() : List<SaldoSocioVM>
+    + ObtenerResumen() : ResumenCobroVM
+  }
+
+  class Resultado <<record>> {
+    + Exito : bool
+    + Mensaje : string
+  }
+}
+
+package "ClubDeportivo.Mvc.Controllers" <<Rectangle>> {
+  class SociosController {
+    + Index() : IActionResult
+    + Create(nombre : string) : IActionResult
+    + Tolerancia(id : int, valor : int?) : IActionResult
+  }
+
+  class CuotasController {
+    + Create(...) : IActionResult
+  }
+
+  class PagosController {
+    + Create(cuotaId : int, ...) : IActionResult
+  }
+
+  class PanelController {
+    + Saldos() : IActionResult
+    + Alertas() : IActionResult
+    + Resumen() : IActionResult
+  }
+}
+
+package "ClubDeportivo.Mvc.Views" <<Rectangle>> {
+  class "Socios/*.cshtml" as VSocios <<view>>
+  class "Cuotas/*.cshtml" as VCuotas <<view>>
+  class "Pagos/*.cshtml" as VPagos <<view>>
+  class "Panel/*.cshtml" as VPanel <<view>>
+}
+
+Socio "1" *-- "0..*" Cuota : emite >
+Cuota "1" o-- "0..1" Pago : se cancela con >
+Socio ..> SaldoSocioVM : <<deriva>>
+
+note right of SaldoSocioVM
+  El saldo NO es un atributo persistido (RN-01).
+  Se calcula con una vista SQL:
+  cuotas vencidas sin pago.
 end note
+
+SociosController ..> SocioService
+CuotasController ..> CuotaService
+PagosController ..> PagoService
+PanelController ..> CobroService
+
+SociosController ..> VSocios : retorna
+CuotasController ..> VCuotas : retorna
+PagosController ..> VPagos : retorna
+PanelController ..> VPanel : retorna
+
+SocioService ..> ClubDbContext
+CuotaService ..> ClubDbContext
+PagoService ..> ClubDbContext
+CobroService ..> ClubDbContext
+CobroService ..> ResumenCobroVM : crea
+PagoService ..> Resultado
+
+ClubDbContext o-- Socio
+ClubDbContext o-- Cuota
+ClubDbContext o-- Pago
+
 @enduml
