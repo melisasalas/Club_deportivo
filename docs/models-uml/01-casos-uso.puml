@@ -1,6 +1,7 @@
 
-@startuml 01-casos-de-uso
-title Diagrama de Casos de Uso\nP-07 · Club deportivo — Cuotas en mora
+@startuml 01-casos-uso
+
+title Diagrama de Casos de Uso\nP-07 - Club Deportivo: Cuotas en Mora
 
 left to right direction
 
@@ -8,54 +9,60 @@ skinparam shadowing false
 skinparam packageStyle rectangle
 skinparam actorStyle awesome
 skinparam defaultFontColor #70465D
+skinparam ArrowColor #D98BAF
 
 skinparam rectangle {
-  BackgroundColor #FFFAFC
-  BorderColor #E8A0BF
-  FontColor #70465D
-}
-
-skinparam package {
-  BackgroundColor #F3E8FF
-  BorderColor #D8B4E2
-  FontColor #70465D
+    BackgroundColor #FFFAFC
+    BorderColor #E8A0BF
+    FontColor #70465D
 }
 
 skinparam usecase {
-  BackgroundColor #FFF0F5
-  BorderColor #E8A0BF
-  ArrowColor #D98BAF
-  FontColor #70465D
+    BackgroundColor #FFF0F5
+    BorderColor #E8A0BF
+    ArrowColor #D98BAF
+    FontColor #70465D
 }
 
 skinparam note {
-  BackgroundColor #FFF5D9
-  BorderColor #E9C98B
-  FontColor #70465D
+    BackgroundColor #FFF5D9
+    BorderColor #E9C98B
+    FontColor #70465D
 }
 
-skinparam ArrowColor #D98BAF
+actor "Secretario/a\ndel club" as SEC
 
-actor "Secretario\ndel club" as SEC
+rectangle "Sistema de Gestión de Cuotas en Mora" {
 
-rectangle "Sistema de Cuotas en Mora (ASP.NET Core MVC)" {
-  package "Sprint 1 · Corte vertical" #F3E8FF {
     usecase "UC-01\nRegistrar socio\n(H1)" as UC1
-    usecase "UC-02\nRegistrar cuota emitida\n(H2)" as UC2
-    usecase "UC-03\nRegistrar pago\n(H3)" as UC3
-    usecase "UC-04\nConsultar saldo derivado\n(H4)" as UC4
-    usecase "Validar datos\n(RN-03)" as VAL
-    usecase "Rechazar pago duplicado\n(RN-02)" as REC
-    usecase "Calcular saldo desde\ncuotas y pagos (RN-01)" as CALC
-  }
 
-  package "Sprint 2 · Alertas y panel" #F3E8FF {
+    usecase "UC-02\nRegistrar cuota emitida\n(H2)" as UC2
+
+    usecase "UC-03\nRegistrar pago\n(H3)" as UC3
+
+    usecase "UC-04\nConsultar saldo derivado\n(H4)" as UC4
+
     usecase "UC-05\nConfigurar tolerancia\n(H5)" as UC5
+
     usecase "UC-06\nConsultar alertas y brechas\n(H6)" as UC6
-    usecase "UC-07\nVer panel ordenado\npor brecha (H7)" as UC7
-    usecase "UC-08\nVer resumen de cobro\n(H8)" as UC8
-    usecase "Evaluar alerta\n(RN-04, RN-05)" as EVAL
-  }
+
+    usecase "UC-07\nVisualizar panel ordenado\npor brecha (H7)" as UC7
+
+    usecase "UC-08\nConsultar resumen de cobro\n(H8)" as UC8
+
+    usecase "Validar datos\n(RN-03)" as VAL
+
+    usecase "Verificar nombre único" as VN
+
+    usecase "Verificar período único\npor socio" as VP
+
+    usecase "Comprobar que la cuota\nno tenga pago previo" as CP
+
+    usecase "Calcular saldo desde\ncuotas y pagos (RN-01)" as CALC
+
+    usecase "Evaluar alerta y\ncalcular brecha\n(RN-04 y RN-05)" as EVAL
+
+    usecase "Rechazar pago duplicado\n(RN-02)" as REC
 }
 
 SEC --> UC1
@@ -68,25 +75,51 @@ SEC --> UC7
 SEC --> UC8
 
 UC1 .> VAL : <<include>>
+UC1 .> VN : <<include>>
+
 UC2 .> VAL : <<include>>
+UC2 .> VP : <<include>>
+
 UC3 .> VAL : <<include>>
-UC5 .> VAL : <<include>>
+UC3 .> CP : <<include>>
+
 REC .> UC3 : <<extend>>
+
 UC4 .> CALC : <<include>>
+
+UC5 .> VAL : <<include>>
+
 UC6 .> CALC : <<include>>
 UC6 .> EVAL : <<include>>
+
 UC7 .> UC6 : <<include>>
-UC8 .> UC6 : <<include>>
+
+UC8 .> CALC : <<include>>
+UC8 .> EVAL : <<include>>
 
 note right of REC
-  Se rechaza con mensaje claro
-  y no altera datos ni saldo.
+    Si la cuota ya tiene un pago,
+    el sistema rechaza la operación.
+
+    No se registra un segundo pago
+    ni se modifica el saldo.
+end note
+
+note bottom of CALC
+    El saldo se obtiene mediante
+    una vista SQL.
+
+    No es un atributo almacenado
+    ni editable manualmente.
 end note
 
 note bottom of EVAL
-  alerta = saldo > tolerancia
-  brecha = saldo − tolerancia
-  tolerancia NULL → sin alerta
+    Alerta: cuotas vencidas > tolerancia
+
+    Brecha = cuotas vencidas - tolerancia
+
+    Tolerancia NULL:
+    no genera alerta.
 end note
 
 @enduml

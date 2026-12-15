@@ -1,139 +1,187 @@
 
-@startuml 05-actividades
+@startuml 04-actividades
 
-title Diagrama de Actividades\nEmisión de cuota, pago y consulta de mora
+title Diagrama de Actividades\nProceso de Gestión de Cuotas en Mora
 
 skinparam shadowing false
 skinparam defaultFontColor #70465D
-
-skinparam activity {
-  BackgroundColor #FFF0F5
-  BorderColor #E8A0BF
-  ArrowColor #D98BAF
-  FontColor #70465D
-  DiamondBackgroundColor #F3E8FF
-  DiamondBorderColor #D8B4E2
-}
-
-skinparam ActivityDiamondBackgroundColor #FFF5D9
-skinparam ActivityDiamondBorderColor #E9C98B
-
-skinparam note {
-  BackgroundColor #FFF5D9
-  BorderColor #E9C98B
-  FontColor #70465D
-}
-
-skinparam partition {
-  BackgroundColor #F3E8FF
-  BorderColor #D8B4E2
-  FontColor #70465D
-}
-
 skinparam ArrowColor #D98BAF
 
-|Secretario|
+skinparam activity {
+    BackgroundColor #FFF0F5
+    BorderColor #E8A0BF
+    FontColor #70465D
+    DiamondBackgroundColor #F3E8FF
+    DiamondBorderColor #D8B4E2
+}
+
+skinparam activityDiamondBackgroundColor #FFF5D9
+skinparam activityDiamondBorderColor #E9C98B
+
+skinparam partition {
+    BackgroundColor #F3E8FF
+    BorderColor #D8B4E2
+    FontColor #70465D
+}
+
+skinparam note {
+    BackgroundColor #FFF5D9
+    BorderColor #E9C98B
+    FontColor #70465D
+}
+
+|Secretaria|
 start
 
-:Registrar cuota para un socio
-(período, vencimiento, monto);
+:Ingresar datos del socio;
 
 |Sistema MVC|
+:Validar datos del socio;
 
-if (¿Socio existe, monto > 0\ny fecha válida?) then (sí)
+|PostgreSQL|
+if (¿El nombre ya existe?) then (sí)
 
-  |PostgreSQL|
-  :INSERT cuota (pendiente);
+    |Sistema MVC|
+    :Rechazar registro;
+    :Mostrar mensaje de socio duplicado;
+    stop
 
 else (no)
 
-  |Sistema MVC|
-  :Mostrar mensaje de error;
-
-  note right
-    No se inserta nada
-    (RN-02, RN-03)
-  end note
-
-  stop
+    :Guardar socio en PostgreSQL;
 
 endif
 
-|Secretario|
-
-:Registrar pago de una cuota
-(cuota, fecha, monto);
+|Secretaria|
+:Seleccionar socio;
+:Ingresar período, vencimiento y monto;
 
 |Sistema MVC|
+:Validar datos de la cuota;
 
 if (¿Datos válidos?) then (sí)
 
-  |PostgreSQL|
-
-  if (¿La cuota ya tiene pago?) then (no)
-
-    :INSERT pago;
-
-    |Sistema MVC|
-    :Mostrar "Pago registrado";
-
-  else (sí)
-
-    |Sistema MVC|
-    :Rechazar: "La cuota ya fue pagada";
-
-    note right
-      Sin cambios en datos
-      ni saldo
-    end note
-
-  endif
+    |PostgreSQL|
+    :Guardar cuota asociada al socio;
 
 else (no)
 
-  |Sistema MVC|
-  :Mostrar mensaje de error;
+    |Sistema MVC|
+    :Rechazar operación;
+    :Mostrar mensaje de datos inválidos;
+    stop
 
 endif
 
-|Secretario|
-
-:Consultar mora (saldos / alertas / panel);
-
-|PostgreSQL|
-
-:Calcular desde la vista SQL:
-cuotas vencidas sin pago por socio (RN-01);
+|Secretaria|
+:Seleccionar cuota;
+:Ingresar fecha y monto del pago;
 
 |Sistema MVC|
+:Validar datos del pago;
 
-:Para cada socio: brecha = saldo − tolerancia;
+if (¿Monto > 0 y fecha válida?) then (sí)
 
-if (¿Tolerancia NULL?) then (sí)
+    |PostgreSQL|
+    :Consultar pago asociado a la cuota;
 
-  :Sin alerta (RN-05);
+    if (¿La cuota ya tiene un pago?) then (sí)
+
+        |Sistema MVC|
+        :Rechazar pago duplicado;
+        :Mostrar mensaje de rechazo;
+
+        note right
+            RN-02:
+            No se registra otro pago.
+            No se altera el saldo.
+        end note
+
+        stop
+
+    else (no)
+
+        :Registrar pago;
+
+    endif
 
 else (no)
 
-  if (¿saldo > tolerancia?) then (sí)
-
-    :Socio en alerta con brecha;
-
-  else (no)
-
-    :Sin alerta (la igualdad no alerta, RN-04);
-
-  endif
+    |Sistema MVC|
+    :Rechazar operación;
+    :Mostrar mensaje de datos inválidos;
+    stop
 
 endif
 
-:Ordenar alertas por brecha descendente;
+|Secretaria|
+:Solicitar consulta del saldo;
 
-:Calcular resumen: N.º de socios en alerta\ny brecha total;
+|PostgreSQL|
+:Consultar vista SQL de saldos;
+:Calcular cuotas vencidas impagas\npor socio (RN-01);
 
-|Secretario|
+|Sistema MVC|
+:Mostrar saldo derivado por socio;
 
+|Secretaria|
+:Configurar tolerancia por socio (H5);
+
+|Sistema MVC|
+:Guardar tolerancia configurada;
+
+|Secretaria|
+:Solicitar consulta de alertas;
+
+|PostgreSQL|
+:Obtener saldo y tolerancia;
+
+|Sistema MVC|
+if (¿Tolerancia es NULL?) then (sí)
+
+    :No generar alerta (RN-05);
+
+else (no)
+
+    if (¿Saldo > tolerancia?) then (sí)
+
+        :Identificar socio en alerta;
+        :Calcular brecha = saldo - tolerancia;
+
+    else (no)
+
+        :No generar alerta (RN-04);
+
+    endif
+
+endif
+
+:Ordenar socios en alerta\npor brecha descendente (H7);
+
+:Calcular número de socios en alerta\ny brecha total (H8);
+
+|Secretaria|
 :Visualizar panel y resumen de cobro;
+
+note right
+    REGLAS DE NEGOCIO:
+
+    RN-01: El saldo es derivado.
+    No se almacena manualmente.
+
+    RN-02: Las operaciones inválidas
+    se rechazan sin alterar el saldo.
+
+    RN-03: Cantidades mayores a cero
+    y fechas válidas.
+
+    RN-04: La igualdad no genera alerta.
+
+    RN-05: Tolerancia NULL no genera alerta.
+
+    La fecha de corte se fija en la semilla SQL
+    para garantizar resultados reproducibles.
+end note
 
 stop
 

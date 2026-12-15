@@ -1,105 +1,152 @@
 
-@startuml 04-secuencia
-title Diagrama de Secuencia\nRegistrar pago y rechazar un segundo pago de la misma cuota
+@startuml 03-secuencia
+
+title Diagrama de Secuencia\nRegistrar pago y rechazar pago duplicado (H3)
 
 skinparam shadowing false
 skinparam sequenceMessageAlign left
 skinparam defaultFontColor #70465D
 
 skinparam sequence {
-  ParticipantBackgroundColor #FFF0F5
-  ParticipantBorderColor #E8A0BF
-  LifeLineBorderColor #D98BAF
-  ArrowColor #D98BAF
-  GroupBackgroundColor #FFFAFC
-  GroupBorderColor #E8A0BF
-  GroupFontColor #70465D
-  DividerBackgroundColor #F3E8FF
-  DividerBorderColor #D8B4E2
+    ParticipantBackgroundColor #FFF0F5
+    ParticipantBorderColor #E8A0BF
+    LifeLineBorderColor #D98BAF
+    ArrowColor #D98BAF
+    GroupBackgroundColor #FFFAFC
+    GroupBorderColor #E8A0BF
+    GroupFontColor #70465D
+    DividerBackgroundColor #F3E8FF
+    DividerBorderColor #D8B4E2
 }
 
 skinparam actor {
-  BackgroundColor #F3E8FF
-  BorderColor #D8B4E2
-  FontColor #70465D
+    BackgroundColor #F3E8FF
+    BorderColor #D8B4E2
+    FontColor #70465D
 }
 
 skinparam database {
-  BackgroundColor #F3E8FF
-  BorderColor #D8B4E2
-  FontColor #70465D
+    BackgroundColor #F3E8FF
+    BorderColor #D8B4E2
+    FontColor #70465D
 }
 
 skinparam note {
-  BackgroundColor #FFF5D9
-  BorderColor #E9C98B
-  FontColor #70465D
+    BackgroundColor #FFF5D9
+    BorderColor #E9C98B
+    FontColor #70465D
 }
 
 autonumber
 
-actor Secretario
+actor "Secretaria" as SEC
+
 participant "Vista\nPagos/Create.cshtml" as V
 participant "PagosController" as C
 participant "PagoService" as S
 participant "ClubDbContext" as D
 database "PostgreSQL" as DB
 
-Secretario -> V : Completa cuota, fecha y monto
+SEC -> V : Ingresa cuota, fecha y monto
+SEC -> V : Confirma formulario
+
 V -> C : POST /Pagos/Create
 activate C
 
 C -> S : Registrar(cuotaId, fecha, monto)
 activate S
 
-S -> S : Validar monto > 0 y fecha válida (RN-03)
+S -> S : Validar monto > 0\ny fecha válida (RN-03)
 
 alt Datos inválidos
-  S --> C : Resultado(Exito=false, "Datos inválidos")
+
+    S --> C : Resultado(false,\n"Datos inválidos")
 
 else Datos válidos
 
-  S -> D : Cuotas.Find(cuotaId)
-  D -> DB : SELECT cuota
-  DB --> D : cuota
-  D --> S : cuota
+    S -> D : Buscar cuota por ID
+    D -> DB : SELECT cuota\nWHERE id = cuotaId
+    DB --> D : Resultado de consulta
+    D --> S : Cuota encontrada / null
 
-  alt Cuota inexistente
-    S --> C : Resultado(Exito=false, "La cuota no existe")
+    alt Cuota inexistente
 
-  else Cuota existe
+        S --> C : Resultado(false,\n"La cuota no existe")
 
-    S -> D : Pagos.Any(p => p.CuotaId == cuotaId)
-    D -> DB : SELECT 1 FROM pago WHERE cuota_id = ?
-    DB --> D : existe / no existe
-    D --> S : bool
+    else Cuota existente
 
-    alt Cuota sin pago (primer pago)
+        S -> D : Iniciar transacción
+        D -> DB : BEGIN
 
-      S -> D : Pagos.Add(pago) + SaveChanges()
-      D -> DB : INSERT INTO pago
-      DB --> D : OK
-      S --> C : Resultado(Exito=true, "Pago registrado")
+        S -> D : Verificar pago existente
+        D -> DB : SELECT 1 FROM pago\nWHERE cuota_id = ?
+        DB --> D : Existe / No existe
+        D --> S : Resultado de verificación
 
-    else Cuota ya pagada (segundo pago)
+        alt La cuota ya tiene pago
 
-      note over S, DB
-        RN-02: no se ejecuta INSERT.
-        Datos y saldo permanecen sin cambios.
-        (La restricción UNIQUE(cuota_id) también protege la BD.)
-      end note
+            S -> D : Rollback
+            D -> DB : ROLLBACK
 
-      S --> C : Resultado(Exito=false, "La cuota ya fue pagada")
+            S --> C : Resultado(false,\n"La cuota ya fue pagada")
+
+        else La cuota no tiene pago
+
+            S -> D : Agregar nuevo pago
+            S -> D : SaveChanges()
+
+            D -> DB : INSERT INTO pago
+
+            note right of DB
+                Restricción:
+                UNIQUE(cuota_id)
+
+                Una cuota solo puede
+                tener un pago asociado.
+            end note
+
+            alt Inserción correcta
+
+                DB --> D : INSERT confirmado
+
+                S -> D : Confirmar transacción
+                D -> DB : COMMIT
+
+                D --> S : Guardado exitoso
+
+                S --> C : Resultado(true,\n"Pago registrado")
+
+            else Pago duplicado detectado por BD
+
+                DB --> D : Error SQLSTATE 23505
+
+                S -> D : Rollback
+                D -> DB : ROLLBACK
+
+                S --> C : Resultado(false,\n"La cuota ya fue pagada")
+
+            end
+
+        end
 
     end
-  end
+
 end
 
 deactivate S
 
-C --> V : Vista con mensaje (éxito o error)
+C --> V : Resultado de la operación
+
 deactivate C
 
-V --> Secretario : Muestra resultado
+V --> SEC : Mostrar mensaje de éxito o rechazo
+
+note bottom
+    RN-02: Una operación inválida se rechaza
+    y no altera los datos ni el saldo.
+
+    El saldo se recalcula desde cuotas y pagos
+    mediante la vista SQL (RN-01).
+end note
 
 @enduml

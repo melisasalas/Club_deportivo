@@ -1,43 +1,69 @@
 
-@startuml 06-estados
+@startuml 05-estados
 
-title Diagrama de Estados — Cuota
+title Diagrama de Estados\nEntidad: Cuota
 
 skinparam shadowing false
 skinparam defaultFontColor #70465D
+skinparam ArrowColor #D98BAF
 
 skinparam state {
-  BackgroundColor #FFF0F5
-  BorderColor #E8A0BF
-  ArrowColor #D98BAF
-  FontColor #70465D
-  StartColor #D98BAF
-  EndColor #D98BAF
+    BackgroundColor #FFF0F5
+    BorderColor #E8A0BF
+    FontColor #70465D
+    StartColor #D98BAF
+    EndColor #D98BAF
 }
 
 skinparam note {
-  BackgroundColor #FFF5D9
-  BorderColor #E9C98B
-  FontColor #70465D
+    BackgroundColor #FFF5D9
+    BorderColor #E9C98B
+    FontColor #70465D
 }
 
-[*] --> Pendiente : emitir cuota\n[datos válidos (RN-03)]
+[*] --> Pendiente : emitir cuota\n[datos válidos]
 
-state Pendiente : Cuota emitida sin pago asociado.\nSi fechaVencimiento < fecha de corte\nse cuenta como vencida impaga (saldo).
+state Pendiente
+state Pagada
 
-state Pagada : Existe exactamente un pago\nasociado a la cuota.\nYa no suma al saldo.
+Pendiente : Cuota emitida.
+Pendiente : No tiene pago asociado.
+Pendiente : Puede formar parte del saldo pendiente.
 
-Pendiente --> Pagada : registrarPago(fecha, monto)\n[monto > 0 ∧ sin pago previo]
+Pagada : Existe un pago asociado.
+Pagada : No suma al saldo de cuotas impagas.
 
-Pendiente --> Pendiente : registrarPago inválido\n[datos inválidos] / rechazar
+Pendiente --> Pagada : registrarPago(fecha, monto)\n[monto > 0 y fecha válida]
 
-Pagada --> Pagada : registrarPago\n[ya pagada] / rechazar (RN-02)
+Pendiente --> Pendiente : intentarPago\n[datos inválidos] / rechazar
 
-Pagada --> [*]
+Pagada --> Pagada : intentarPago\n[ya existe un pago] / rechazar (RN-02)
 
-note bottom of Pagada
-  "Vencida" no es un estado persistido:
-  se deriva de fechaVencimiento vs fecha de corte.
+note right of Pendiente
+    La cuota se considera vencida
+    según su fecha de vencimiento
+    y la fecha de corte establecida.
+
+    Si está vencida y no tiene pago,
+    suma al saldo derivado del socio.
+end note
+
+note right of Pagada
+    La cuota tiene como máximo
+    un pago asociado.
+
+    La restricción UNIQUE(cuota_id)
+    protege esta regla en PostgreSQL.
+end note
+
+note bottom
+    IMPORTANTE:
+
+    "Vencida impaga" es una condición derivada,
+    no un estado persistido.
+
+    El saldo se obtiene mediante una vista SQL
+    que consulta cuotas y pagos (RN-01).
 end note
 
 @enduml

@@ -1,7 +1,9 @@
 
-@startuml 08-paquetes
+@startuml 09-paquetes
 
-title Diagrama de Paquetes\nOrganización lógica de carpetas y namespaces MVC
+title Diagrama de Paquetes\nOrganización lógica del Sistema MVC
+
+top to bottom direction
 
 set separator none
 
@@ -11,62 +13,102 @@ skinparam defaultFontColor #70465D
 skinparam ArrowColor #D98BAF
 
 skinparam package {
-  BackgroundColor #FFF0F5
-  BorderColor #E8A0BF
-  ArrowColor #D98BAF
-  FontColor #70465D
+    BackgroundColor #FFF0F5
+    BorderColor #E8A0BF
+    FontColor #70465D
+}
+
+skinparam note {
+    BackgroundColor #FFF5D9
+    BorderColor #E9C98B
+    FontColor #70465D
 }
 
 package "ClubDeportivo.Mvc" as ROOT {
 
-  package "Controllers" as PC {
-  }
+    package "Controllers" as PC {
+        package "SociosController"
+        package "CuotasController"
+        package "PagosController"
+        package "PanelController"
+    }
 
-  package "Models" as PM {
-    package "Entities" as PME
-    package "ViewModels" as PMV
-  }
+    package "Models" as PM {
 
-  package "Views" as PV {
-    package "Socios" as PVS
-    package "Cuotas" as PVC
-    package "Pagos" as PVP
-    package "Panel" as PVPa
-    package "Shared" as PVSh
-  }
+        package "Entities" as PE {
+            package "Socio"
+            package "Cuota"
+            package "Pago"
+        }
 
-  package "Services" as PS
-  package "Data" as PD
+        package "ViewModels" as PV {
+            package "SaldoSocioVM"
+            package "ResumenCobroVM"
+        }
+    }
 
-  package "wwwroot" as PW {
-    package "css"
-    package "js"
-  }
+    package "Views" as PVI {
+
+        package "Socios" as PVS
+        package "Cuotas" as PVC
+        package "Pagos" as PVP
+        package "Panel" as PVPA
+        package "Shared" as PVSH
+    }
+
+    package "Services" as PS {
+        package "SocioService"
+        package "CuotaService"
+        package "PagoService"
+        package "CobroService"
+    }
+
+    package "Data" as PD {
+        package "ClubDbContext"
+    }
+
+    package "wwwroot" as PW {
+        package "css"
+        package "js"
+        package "images"
+    }
+
+    package "Configuración" as PCONF {
+        package "Program.cs"
+        package "appsettings.json"
+    }
 }
 
-package "database (scripts SQL)" as DBS {
-  package "001-schema.sql" as S1
-  package "002-seed.sql" as S2
-  package "003-views.sql" as S3
+package "database" as DBS {
+    package "01-schema.sql"
+    package "02-seed.sql"
+    package "03-vistas.sql"
 }
 
-package "docs" as DOCS {
-  package "models-uml (.puml)"
-  package "uml (.png)"
-  package "scrum"
-}
+PC ..> PS : Invoca servicios
+PC ..> PM : Utiliza modelos
+PC ..> PVI : Retorna vistas MVC
 
-PC ..> PS : usa
-PC ..> PM : usa
-PC ..> PV : retorna vistas
+PS ..> PD : Accede a datos
+PS ..> PM : Utiliza entidades y ViewModels
 
-PV ..> PM : modelos tipados
-PV ..> PW : recursos
+PD ..> PM : Mapea entidades
+PVI ..> PW : Utiliza recursos estáticos
 
-PS ..> PD : usa
-PS ..> PM : usa
+PCONF ..> PC : Configura rutas
+PCONF ..> PS : Registra dependencias
+PCONF ..> PD : Configura DbContext
 
-PD ..> PM : mapea
-PD ..> DBS : esquema y vistas\n(PostgreSQL)
+PD ..> DBS : Implementación del esquema\nSQL en PostgreSQL
+
+note bottom of ROOT
+    Arquitectura por capas:
+
+    Controllers: reciben solicitudes.
+    Services: contienen lógica de negocio.
+    Models: representan entidades y ViewModels.
+    Data: administra el acceso a PostgreSQL.
+    Views: presentan la información.
+end note
 
 @enduml

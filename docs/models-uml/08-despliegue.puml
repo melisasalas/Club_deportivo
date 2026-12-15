@@ -1,71 +1,88 @@
 
-@startuml 09-despliegue
+@startuml 08-despliegue
 
-title Diagrama de Despliegue
+title Diagrama de Despliegue\nSistema de Gestión de Cuotas en Mora
 
 skinparam shadowing false
 skinparam defaultFontColor #70465D
 skinparam ArrowColor #D98BAF
 
 skinparam node {
-  BackgroundColor #F3E8FF
-  BorderColor #D8B4E2
-  FontColor #70465D
+    BackgroundColor #F3E8FF
+    BorderColor #D8B4E2
+    FontColor #70465D
 }
 
 skinparam artifact {
-  BackgroundColor #FFF0F5
-  BorderColor #E8A0BF
-  FontColor #70465D
+    BackgroundColor #FFF0F5
+    BorderColor #E8A0BF
+    FontColor #70465D
 }
 
 skinparam database {
-  BackgroundColor #FFF0F5
-  BorderColor #E8A0BF
-  FontColor #70465D
+    BackgroundColor #FFF0F5
+    BorderColor #E8A0BF
+    FontColor #70465D
 }
 
 skinparam note {
-  BackgroundColor #FFF5D9
-  BorderColor #E9C98B
-  FontColor #70465D
+    BackgroundColor #FFF5D9
+    BorderColor #E9C98B
+    FontColor #70465D
 }
 
-node "PC del secretario" <<dispositivo>> {
+node "Equipo de la secretaria\n<<dispositivo>>" as CLIENT {
 
-  node "Navegador web" <<entorno de ejecución>> {
+    node "Navegador web\n<<entorno de ejecución>>" as BROWSER {
 
-    artifact "HTML + CSS + JavaScript" as Front
+        artifact "Interfaz HTML" as HTML
+        artifact "Hojas de estilo CSS" as CSS
+        artifact "JavaScript" as JS
 
-  }
+    }
 }
 
-node "Servidor de aplicación\n(equipo de desarrollo / local)" <<dispositivo>> {
+node "Equipo servidor de aplicación\n<<dispositivo>>" as SERVER {
 
-  node ".NET 8 Runtime · Kestrel" <<entorno de ejecución>> {
+    node "ASP.NET Core Runtime\nKestrel" as RUNTIME {
 
-    artifact "ClubDeportivo.Mvc.dll\n(ASP.NET Core MVC)" as App
+        artifact "ClubDeportivo.Mvc.dll\nAplicación ASP.NET Core MVC" as APP
 
-  }
+    }
 }
 
-node "Servidor de base de datos\n(equipo de desarrollo / local)" <<dispositivo>> {
+node "Servidor de base de datos\n<<dispositivo>>" as DB_SERVER {
 
-  node "PostgreSQL" <<entorno de ejecución>> {
+    node "PostgreSQL Server\n<<entorno de ejecución>>" as PG {
 
-    database "club_cuotas_mora\n(tablas + vistas SQL)" as DB
+        database "club_cuotas_mora\nTablas:\nsocio, cuota, pago\n\nVista SQL:\nvw_saldo_socio" as DB
 
-  }
+    }
 }
 
-Front --> App : HTTP/HTTPS\n(puerto configurable, ej. 5000/5001)
+BROWSER --> RUNTIME : HTTP / HTTPS\nPuerto configurado
 
-App --> DB : Npgsql · TCP 5432\n(cadena de conexión por variable de entorno)
+RUNTIME --> PG : Npgsql / TCP 5432\nConexión a PostgreSQL
 
-note bottom of App
-  Docker (compose.yaml / Dockerfile) es opcional:
-  si se usa, App y PostgreSQL se ejecutan
-  como contenedores en la misma red.
+HTML ..> CSS
+HTML ..> JS
+
+note right of APP
+    Aplicación desarrollada con:
+    ASP.NET Core MVC
+    C#
+
+    La configuración de conexión
+    se obtiene de variables de entorno
+    o configuración segura.
+end note
+
+note bottom of DB
+    PostgreSQL almacena las entidades
+    y calcula los saldos mediante
+    una vista SQL.
+
+    El saldo no se persiste.
 end note
 
 @enduml

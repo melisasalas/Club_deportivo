@@ -1,113 +1,159 @@
 
-@startuml 03-objetos
+@startuml 06-objetos
 
-title Diagrama de Objetos — Dataset dorado\nfecha_corte = 2026-12-14 (fija en la semilla SQL, sin CURRENT_DATE)
+title Diagrama de Objetos\nP-07 - Club Deportivo: Dataset dorado
+
+left to right direction
 
 skinparam shadowing false
 skinparam defaultFontColor #70465D
+skinparam ArrowColor #D98BAF
+skinparam linetype ortho
 
 skinparam object {
-  BackgroundColor #FFFAFC
-  BorderColor #E8A0BF
-  FontColor #70465D
+    BackgroundColor #FFFAFC
+    BorderColor #E8A0BF
+    FontColor #70465D
 }
 
-skinparam ArrowColor #D98BAF
-
 skinparam note {
-  BackgroundColor #FFF5D9
-  BorderColor #E9C98B
-  FontColor #70465D
+    BackgroundColor #FFF5D9
+    BorderColor #E9C98B
+    FontColor #70465D
 }
 
 skinparam legend {
-  BackgroundColor #F3E8FF
-  BorderColor #D8B4E2
-  FontColor #70465D
+    BackgroundColor #F3E8FF
+    BorderColor #D8B4E2
+    FontColor #70465D
 }
 
 object "socioA : Socio" as sA {
-  id = 1
-  nombre = "Socio A"
-  cuotasTolerancia = 1
+    id = 1
+    nombre = "Socio A"
+    cuotasTolerancia = 1
 }
 
 object "cuotaA1 : Cuota" as cA1 {
-  periodo = "2026-08"
-  fechaVencimiento = 2026-08-31
+    periodo = "2026-08"
+    fechaVencimiento = 2026-08-31
 }
 
 object "cuotaA2 : Cuota" as cA2 {
-  periodo = "2026-09"
-  fechaVencimiento = 2026-09-30
+    periodo = "2026-09"
+    fechaVencimiento = 2026-09-30
 }
 
 object "cuotaA3 : Cuota" as cA3 {
-  periodo = "2026-10"
-  fechaVencimiento = 2026-10-31
+    periodo = "2026-10"
+    fechaVencimiento = 2026-10-31
 }
 
 object "cuotaA4 : Cuota" as cA4 {
-  periodo = "2026-07"
-  fechaVencimiento = 2026-07-31
+    periodo = "2026-07"
+    fechaVencimiento = 2026-07-31
 }
 
 object "pagoA4 : Pago" as pA4 {
-  fechaPago = 2026-07-28
+    fechaPago = 2026-07-28
 }
 
 object "socioB : Socio" as sB {
-  id = 2
-  nombre = "Socio B"
-  cuotasTolerancia = 1
+    id = 2
+    nombre = "Socio B"
+    cuotasTolerancia = 1
 }
 
 object "cuotaB1 : Cuota" as cB1 {
-  periodo = "2026-11"
-  fechaVencimiento = 2026-11-30
+    periodo = "2026-11"
+    fechaVencimiento = 2026-11-30
 }
 
 object "socioC : Socio" as sC {
-  id = 3
-  nombre = "Socio C"
-  cuotasTolerancia = NULL
+    id = 3
+    nombre = "Socio C"
+    cuotasTolerancia = NULL
 }
 
-object "cuotasC : Cuota [4]" as cC {
-  periodos = 2026-07 … 2026-10
-  todas vencidas y sin pago
+object "cuotaC1 : Cuota" as cC1 {
+    periodo = "2026-07"
+    fechaVencimiento = 2026-07-31
 }
 
-sA "1" -- "4" cA1
+object "cuotaC2 : Cuota" as cC2 {
+    periodo = "2026-08"
+    fechaVencimiento = 2026-08-31
+}
+
+object "cuotaC3 : Cuota" as cC3 {
+    periodo = "2026-09"
+    fechaVencimiento = 2026-09-30
+}
+
+object "cuotaC4 : Cuota" as cC4 {
+    periodo = "2026-10"
+    fechaVencimiento = 2026-10-31
+}
+
+sA -- cA1
 sA -- cA2
 sA -- cA3
 sA -- cA4
+
 cA4 -- pA4
 
 sB -- cB1
 
-sC -- cC
+sC -- cC1
+sC -- cC2
+sC -- cC3
+sC -- cC4
 
 note right of sA
-  cuotas vencidas impagas = 3 (A1, A2, A3)
-  alerta = 3 > 1 → **SÍ**
-  brecha = 3 − 1 = **2**
+    Cuotas vencidas impagas = 3
+
+    Tolerancia = 1
+
+    Alerta:
+    3 > 1 = SI
+
+    Brecha:
+    3 - 1 = 2
 end note
 
 note right of sB
-  cuotas vencidas impagas = 1
-  alerta = 1 > 1 → **NO** (igualdad)
-  brecha = 0
+    Cuotas vencidas impagas = 1
+
+    Tolerancia = 1
+
+    Alerta:
+    1 > 1 = NO
+
+    Igualdad: no genera alerta.
+    Brecha = 0
 end note
 
 note right of sC
-  cuotas vencidas impagas = 4
-  tolerancia NULL → **NO** alerta
-  brecha = 0
+    Cuotas vencidas impagas = 4
+
+    Tolerancia = NULL
+
+    Alerta = NO
+
+    Sin umbral configurado
+    no se genera alerta.
+    Brecha = 0
 end note
 
 legend bottom
-  Resultado esperado: 1 socio en alerta · brecha total = 2 cuotas
+    Fecha de corte fija: 2026-12-14
+
+    Resultado esperado:
+    1 socio en alerta
+    Brecha total = 2 cuotas
+
+    Las cuotas sin pago son las que
+    se consideran impagas.
 endlegend
 
 @enduml

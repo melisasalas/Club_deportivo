@@ -1,9 +1,9 @@
 
 @startuml 07-componentes
 
-title Diagrama de Componentes\nASP.NET Core MVC + PostgreSQL
+title Diagrama de Componentes\nArquitectura ASP.NET Core MVC - PostgreSQL
 
-set separator none
+left to right direction
 
 skinparam shadowing false
 skinparam componentStyle uml2
@@ -11,89 +11,99 @@ skinparam defaultFontColor #70465D
 skinparam ArrowColor #D98BAF
 
 skinparam component {
-  BackgroundColor #FFF0F5
-  BorderColor #E8A0BF
-  ArrowColor #D98BAF
-  FontColor #70465D
+    BackgroundColor #FFF0F5
+    BorderColor #E8A0BF
+    FontColor #70465D
 }
 
 skinparam package {
-  BackgroundColor #F3E8FF
-  BorderColor #D8B4E2
-  FontColor #70465D
+    BackgroundColor #F3E8FF
+    BorderColor #D8B4E2
+    FontColor #70465D
 }
 
-skinparam node {
-  BackgroundColor #FFFAFC
-  BorderColor #E8A0BF
-  FontColor #70465D
+skinparam database {
+    BackgroundColor #FFFAFC
+    BorderColor #E8A0BF
+    FontColor #70465D
+}
+
+skinparam note {
+    BackgroundColor #FFF5D9
+    BorderColor #E9C98B
+    FontColor #70465D
 }
 
 package "ClubDeportivo.Mvc" {
 
-  package "Interfaz" {
-    [Vistas Razor\n(Views/*.cshtml)] as Vistas
-    [Recursos estáticos\n(wwwroot/css, wwwroot/js)] as Static
-  }
+    component "Interfaz de usuario\nRazor Views" as UI {
+        [Socios Views] as VS
+        [Cuotas Views] as VC
+        [Pagos Views] as VP
+        [Panel Views] as VPA
+    }
 
-  package "Controladores" {
-    [SociosController] as CSoc
-    [CuotasController] as CCuo
-    [PagosController] as CPag
-    [PanelController] as CPan
-  }
+    component "Controladores MVC" as CTRL {
+        [SociosController] as CS
+        [CuotasController] as CC
+        [PagosController] as CP
+        [PanelController] as CA
+    }
 
-  package "Lógica de negocio" {
-    [SocioService] as SSoc
-    [CuotaService] as SCuo
-    [PagoService] as SPag
-    [CobroService] as SCob
-  }
+    component "Servicios de negocio" as SERVICES {
+        [SocioService] as SS
+        [CuotaService] as SC
+        [PagoService] as SP
+        [CobroService] as SA
+    }
 
-  package "Modelos" {
-    component "Entidades y ViewModels\n(Socio, Cuota, Pago,\nSaldoSocioVM, ResumenCobroVM)" as ModelosC
-  }
+    component "Modelos y ViewModels" as MODELS {
+        [Socio]
+        [Cuota]
+        [Pago]
+        [SaldoSocioVM]
+        [ResumenCobroVM]
+    }
 
-  package "Acceso a datos" {
-    [ClubDbContext] as Ctx
-  }
+    component "Acceso a datos" as DATA {
+        [ClubDbContext] as DBCTX
+    }
 
-  [Program.cs\n(configuración, DI, rutas)] as Prog
+    component "Configuración de la aplicación\nProgram.cs / Inyección de dependencias" as CONFIG
 }
 
-node "PostgreSQL" as PG <<base de datos>> {
-  [Tablas: socio, cuota, pago] as Tablas
-  [Vistas SQL: vw_saldo_socio,\nvw_alertas] as Vistas_SQL
+database "PostgreSQL\nclub_cuotas_mora" as PG {
+    component "Tablas\nsocio, cuota, pago" as TABLES
+    component "Vistas SQL\nvw_saldo_socio" as VIEWS
 }
 
-Vistas ..> Static
+UI --> CTRL : Solicitudes HTTP
+CTRL --> SERVICES : Invoca operaciones
+SERVICES --> DATA : Acceso a persistencia
+SERVICES ..> MODELS : Utiliza entidades y DTOs
+DATA ..> MODELS : Mapeo ORM
 
-Vistas --> CSoc
-Vistas --> CCuo
-Vistas --> CPag
-Vistas --> CPan
+DATA --> PG : Npgsql / EF Core
+DBCTX --> TABLES : Consultas e inserciones
+DBCTX --> VIEWS : Consulta de solo lectura
 
-CSoc --> SSoc
-CCuo --> SCuo
-CPag --> SPag
-CPan --> SCob
+CONFIG ..> CTRL : Configura rutas
+CONFIG ..> DATA : Registra DbContext
+CONFIG ..> SERVICES : Inyección de dependencias
 
-SSoc --> Ctx
-SCuo --> Ctx
-SPag --> Ctx
-SCob --> Ctx
+note bottom of PG
+    La vista SQL calcula el saldo derivado
+    desde las cuotas vencidas e impagas.
 
-SSoc ..> ModelosC
-SCuo ..> ModelosC
-SPag ..> ModelosC
-SCob ..> ModelosC
-Ctx ..> ModelosC
+    No se almacena el saldo manualmente.
+end note
 
-Ctx --> Tablas : Npgsql\n(cadena de conexión\nen variable de entorno)
+note bottom of SERVICES
+    Los servicios implementan las reglas
+    de negocio RN-01, RN-02 y RN-03.
 
-Ctx --> Vistas_SQL : consulta de solo lectura
-
-Prog ..> Ctx : registra
-Prog ..> CSoc : enruta
+    Las consultas de alertas y brechas
+    aplican RN-04 y RN-05.
+end note
 
 @enduml
