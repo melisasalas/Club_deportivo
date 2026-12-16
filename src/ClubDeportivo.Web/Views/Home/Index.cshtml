@@ -1,8 +1,185 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Inicio";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<style>
+    .hero {
+        position: relative;
+        overflow: hidden;
+        text-align: center;
+        padding: 3rem 1.5rem 3.2rem;
+        border-radius: 40px;
+        border: 4px dashed #fff;
+        background: linear-gradient(135deg, #ffd6e5 0%, #f3e2ff 55%, #d9f3ff 100%);
+        box-shadow: 0 14px 34px rgba(255, 126, 176, .28);
+        margin-bottom: 2.5rem;
+    }
+    .hero h1 {
+        font-family: 'Pacifico', cursive;
+        font-size: clamp(2.4rem, 6vw, 4rem);
+        color: #d6407f;
+        text-shadow: 3px 3px 0 #fff;
+        margin-bottom: .4rem;
+    }
+    .hero .pregunta {
+        display: inline-block;
+        background: #fff;
+        color: var(--texto);
+        font-weight: 700;
+        font-size: 1.15rem;
+        padding: .7rem 1.6rem;
+        border-radius: 999px;
+        border: 3px solid var(--rosa-medio);
+        margin: 1rem 0 1.6rem;
+        box-shadow: 0 6px 16px rgba(255, 126, 176, .25);
+    }
+    .hero .deco {
+        position: absolute;
+        font-size: 2rem;
+        opacity: .85;
+        animation: flota 3.5s ease-in-out infinite;
+    }
+    .hero .d1 { top: 8%;  left: 6%;  animation-delay: 0s; }
+    .hero .d2 { top: 14%; right: 8%; animation-delay: .6s; font-size: 2.4rem; }
+    .hero .d3 { bottom: 10%; left: 12%; animation-delay: 1.1s; font-size: 1.6rem; }
+    .hero .d4 { bottom: 12%; right: 10%; animation-delay: 1.6s; }
+    .hero .d5 { top: 45%; left: 2%; animation-delay: 2s; font-size: 1.5rem; }
+    .hero .d6 { top: 50%; right: 3%; animation-delay: 2.4s; font-size: 1.5rem; }
+
+    .btn-kawaii-suave {
+        background: #fff;
+        color: #d6407f;
+        font-weight: 700;
+        border-radius: 999px;
+        padding: .6rem 1.6rem;
+        border: 3px solid var(--rosa-medio);
+        transition: all .2s;
+        text-decoration: none;
+        display: inline-block;
+    }
+    .btn-kawaii-suave:hover { background: var(--rosa); color: #b02a64; transform: translateY(-3px); }
+
+    .modulo {
+        text-decoration: none;
+        display: block;
+        height: 100%;
+        text-align: center;
+        padding: 1.6rem 1.2rem;
+        border-radius: 30px;
+        border: 3px solid #fff;
+        box-shadow: 0 10px 24px rgba(255, 126, 176, .2);
+        color: var(--texto);
+        transition: all .25s;
+    }
+    .modulo:hover { transform: translateY(-8px) rotate(-1deg); color: var(--texto); box-shadow: 0 16px 30px rgba(255, 126, 176, .35); }
+    .modulo .icono { font-size: 3rem; display: block; margin-bottom: .4rem; }
+    .modulo h3 { font-weight: 700; color: #d6407f; font-size: 1.3rem; }
+    .modulo p { font-size: .95rem; margin-bottom: .8rem; }
+    .modulo .historia {
+        display: inline-block;
+        background: #fff;
+        border-radius: 999px;
+        padding: .15rem .8rem;
+        font-size: .8rem;
+        font-weight: 700;
+        color: #b02a64;
+    }
+    .m-rosa  { background: #ffd6e5; }
+    .m-lila  { background: #e9d8ff; }
+    .m-menta { background: #d4f5e6; }
+    .m-crema { background: #fff1c9; }
+
+    .pasos { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; }
+    .paso {
+        flex: 1 1 200px;
+        max-width: 260px;
+        background: #fff;
+        border: 3px solid var(--rosa);
+        border-radius: 26px;
+        padding: 1.2rem;
+        text-align: center;
+    }
+    .paso .num {
+        width: 42px; height: 42px; line-height: 42px;
+        margin: 0 auto .6rem;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #ff9ec4, #ff7eb0);
+        color: #fff; font-weight: 700; font-size: 1.2rem;
+    }
+    .nota-corte {
+        text-align: center;
+        margin-top: 1.6rem;
+        color: var(--texto-suave);
+        font-weight: 600;
+    }
+</style>
+
+<section class="hero">
+    <span class="deco d1">🎀</span>
+    <span class="deco d2">🌸</span>
+    <span class="deco d3">⭐</span>
+    <span class="deco d4">🧸</span>
+    <span class="deco d5">💖</span>
+    <span class="deco d6">🍓</span>
+
+    <div style="font-size:3.4rem" class="flota">🏅</div>
+    <h1>Club Deportivo</h1>
+    <p class="mb-0" style="font-weight:600; color: var(--texto-suave);">Control de cuotas en mora</p>
+
+    <div class="pregunta">💭 ¿A qué socios debo gestionar HOY el cobro de cuotas?</div>
+
+    <div class="d-flex flex-wrap justify-content-center gap-3">
+        <a class="btn btn-kawaii" asp-controller="Panel" asp-action="Index">🌸 Ver saldo de socios</a>
+        <a class="btn-kawaii-suave" asp-controller="Socios" asp-action="Index">🧸 Registrar un socio</a>
+    </div>
+</section>
+
+<h2 class="titulo-pagina text-center" style="font-size:1.8rem">¿Qué quieres hacer hoy? ✨</h2>
+<p class="subtitulo text-center">Elige un módulo para empezar</p>
+
+<div class="row g-4 mb-5">
+    <div class="col-sm-6 col-lg-3">
+        <a class="modulo m-rosa" asp-controller="Socios" asp-action="Index">
+            <span class="icono">🧸</span>
+            <h3>Socios</h3>
+            <p>Registra a las personas afiliadas. Cada nombre es único.</p>
+            <span class="historia">H1</span>
+        </a>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <a class="modulo m-lila" asp-controller="Cuotas" asp-action="Index">
+            <span class="icono">🍰</span>
+            <h3>Cuotas</h3>
+            <p>Emite las cuotas de cada socio con su período y vencimiento.</p>
+            <span class="historia">H2</span>
+        </a>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <a class="modulo m-menta" asp-controller="Pagos" asp-action="Index">
+            <span class="icono">💖</span>
+            <h3>Pagos</h3>
+            <p>Registra pagos. Una cuota nunca se paga dos veces.</p>
+            <span class="historia">H3</span>
+        </a>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <a class="modulo m-crema" asp-controller="Panel" asp-action="Index">
+            <span class="icono">🌸</span>
+            <h3>Saldo</h3>
+            <p>Consulta las cuotas vencidas e impagas de cada socio.</p>
+            <span class="historia">H4</span>
+        </a>
+    </div>
 </div>
+
+<h2 class="titulo-pagina text-center" style="font-size:1.8rem">¿Cómo funciona? 🎀</h2>
+<p class="subtitulo text-center">El saldo nunca se escribe a mano: se calcula solo</p>
+
+<div class="pasos">
+    <div class="paso"><div class="num">1</div><strong>Registra socios</strong><br />Nombres únicos</div>
+    <div class="paso"><div class="num">2</div><strong>Emite cuotas</strong><br />Período y vencimiento</div>
+    <div class="paso"><div class="num">3</div><strong>Registra pagos</strong><br />Un pago por cuota</div>
+    <div class="paso"><div class="num">4</div><strong>Mira el saldo</strong><br />Se deriva desde la base de datos</div>
+</div>
+
+<p class="nota-corte">📅 Las vencidas se calculan con una fecha de corte fija (15/12/2026), para que la demostración siempre dé los mismos números.</p>

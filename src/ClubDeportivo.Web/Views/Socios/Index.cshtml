@@ -1,0 +1,59 @@
+@using ClubDeportivo.Web.DTOs
+@using ClubDeportivo.Web.Models.Entidades
+@model SocioCrearDto
+@{
+    ViewData["Title"] = "Socios";
+    var socios = (List<Socio>)ViewBag.Socios;
+}
+
+<h1 class="titulo-pagina">Socios <span class="flota">🧸</span></h1>
+<p class="subtitulo">Registra a las personas afiliadas al club. El nombre debe ser único.</p>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="kawaii-card">
+            <h2>✨ Registrar socio</h2>
+            @if (ViewData.ModelState.TryGetValue(string.Empty, out var errs) && errs.Errors.Any())
+            {
+                <div class="kawaii-error">💔 @errs.Errors.First().ErrorMessage</div>
+            }
+            <form method="post" novalidate>
+                <div class="mb-3">
+                    <label class="form-label" for="Nombre">Nombre del socio</label>
+                    <input class="form-control" id="Nombre" name="Nombre" value="@Model.Nombre" maxlength="120" placeholder="Ej. María Pérez" />
+                    <span asp-validation-for="Nombre" class="text-danger"></span>
+                </div>
+                <button type="submit" class="btn btn-kawaii">💖 Guardar socio</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="kawaii-card">
+            <h2>🎀 Socios registrados (@socios.Count)</h2>
+            @if (!socios.Any())
+            {
+                <div class="vacio">Todavía no hay socios 🧸</div>
+            }
+            else
+            {
+                <table class="table table-kawaii">
+                    <thead><tr><th>#</th><th>Nombre</th><th class="text-center">Tolerancia</th></tr></thead>
+                    <tbody>
+                    @foreach (var s in socios)
+                    {
+                        <tr>
+                            <td>@s.Id</td>
+                            <td>@s.Nombre</td>
+                            <td class="text-center">
+                                @if (s.CuotasTolerancia is null) { <span class="chip chip-gris">Sin configurar</span> }
+                                else { <span class="chip chip-ok">@s.CuotasTolerancia</span> }
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+</div>

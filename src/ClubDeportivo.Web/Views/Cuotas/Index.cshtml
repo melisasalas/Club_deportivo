@@ -1,0 +1,89 @@
+@using System.Globalization
+@using ClubDeportivo.Web.DTOs
+@using ClubDeportivo.Web.Models.Entidades
+@using ClubDeportivo.Web.Models.ViewModels
+@model CuotaCrearDto
+@{
+    ViewData["Title"] = "Cuotas";
+    var socios = (List<Socio>)ViewBag.Socios;
+    var cuotas = (List<CuotaListaVM>)ViewBag.Cuotas;
+}
+
+<h1 class="titulo-pagina">Cuotas emitidas <span class="flota">🍰</span></h1>
+<p class="subtitulo">Registra las cuotas de cada socio: período (AAAA-MM), vencimiento y monto.</p>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="kawaii-card">
+            <h2>✨ Registrar cuota</h2>
+            @if (ViewData.ModelState.TryGetValue(string.Empty, out var errs) && errs.Errors.Any())
+            {
+                <div class="kawaii-error">💔 @errs.Errors.First().ErrorMessage</div>
+            }
+            <form method="post" novalidate>
+                <div class="mb-3">
+                    <label class="form-label" for="SocioId">Socio</label>
+                    <select class="form-select" id="SocioId" name="SocioId">
+                        <option value="">Selecciona un socio…</option>
+                        @foreach (var s in socios)
+                        {
+                            <option value="@s.Id" selected="@(Model.SocioId == s.Id)">@s.Nombre</option>
+                        }
+                    </select>
+                    <span asp-validation-for="SocioId" class="text-danger"></span>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="Periodo">Período (AAAA-MM)</label>
+                    <input class="form-control" id="Periodo" name="Periodo" value="@Model.Periodo" maxlength="7" placeholder="2026-11" />
+                    <span asp-validation-for="Periodo" class="text-danger"></span>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="Vencimiento">Fecha de vencimiento</label>
+                    <input class="form-control" type="date" id="Vencimiento" name="Vencimiento"
+                           value="@(Model.Vencimiento?.ToString("yyyy-MM-dd"))" />
+                    <span asp-validation-for="Vencimiento" class="text-danger"></span>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="Monto">Monto (Bs)</label>
+                    <input class="form-control" type="number" step="0.01" id="Monto" name="Monto"
+                           value="@(Model.Monto?.ToString(CultureInfo.InvariantCulture))" placeholder="100.00" />
+                    <span asp-validation-for="Monto" class="text-danger"></span>
+                </div>
+                <button type="submit" class="btn btn-kawaii">💖 Guardar cuota</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="kawaii-card">
+            <h2>🎀 Cuotas registradas (@cuotas.Count)</h2>
+            @if (!cuotas.Any())
+            {
+                <div class="vacio">Todavía no hay cuotas 🍰</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                <table class="table table-kawaii">
+                    <thead><tr><th>Socio</th><th>Período</th><th>Vence</th><th class="text-end">Monto</th><th class="text-center">Estado</th></tr></thead>
+                    <tbody>
+                    @foreach (var c in cuotas)
+                    {
+                        <tr>
+                            <td>@c.Socio</td>
+                            <td>@c.Periodo</td>
+                            <td>@c.Vencimiento.ToString("dd/MM/yyyy")</td>
+                            <td class="text-end">@c.Monto.ToString("N2")</td>
+                            <td class="text-center">
+                                @if (c.Pagada) { <span class="chip chip-ok">Pagada</span> }
+                                else { <span class="chip chip-pend">Pendiente</span> }
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

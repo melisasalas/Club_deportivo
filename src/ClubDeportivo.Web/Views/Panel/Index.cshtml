@@ -1,0 +1,77 @@
+@using ClubDeportivo.Web.Models.ViewModels
+@{
+    ViewData["Title"] = "Saldo de socios";
+    var saldos = (List<SaldoSocioVM>)ViewBag.Saldos;
+    var detalle = (List<CuotaVencidaImpagaVM>)ViewBag.Detalle;
+}
+
+<h1 class="titulo-pagina">Saldo de socios <span class="flota">🌸</span></h1>
+<p class="subtitulo">Cuotas vencidas e impagas por socio. Se calculan desde las cuotas y los pagos (vista SQL), nunca se guardan.</p>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4"><div class="stat-card stat-rosa">
+        <div class="numero">@saldos.Count</div><div class="etiqueta">🧸 Socios registrados</div></div></div>
+    <div class="col-md-4"><div class="stat-card stat-lila">
+        <div class="numero">@detalle.Count</div><div class="etiqueta">🍰 Cuotas vencidas impagas</div></div></div>
+    <div class="col-md-4"><div class="stat-card stat-menta">
+        <div class="numero">@saldos.Count(s => s.CuotasVencidas == 0)</div><div class="etiqueta">💚 Socios al día</div></div></div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="kawaii-card">
+            <h2>🎀 Saldo por socio</h2>
+            @if (!saldos.Any())
+            {
+                <div class="vacio">Aún no hay socios 🧸</div>
+            }
+            else
+            {
+                <table class="table table-kawaii">
+                    <thead><tr><th>Socio</th><th class="text-center">Cuotas vencidas impagas</th></tr></thead>
+                    <tbody>
+                    @foreach (var s in saldos)
+                    {
+                        <tr>
+                            <td>@s.Socio</td>
+                            <td class="text-center">
+                                @if (s.CuotasVencidas == 0) { <span class="chip chip-ok">0 · Al día ✨</span> }
+                                else { <span class="chip chip-pend">@s.CuotasVencidas</span> }
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="kawaii-card">
+            <h2>🍓 Detalle de cuotas pendientes</h2>
+            @if (!detalle.Any())
+            {
+                <div class="vacio">No hay cuotas vencidas impagas 🎉</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                <table class="table table-kawaii">
+                    <thead><tr><th>Socio</th><th>Período</th><th>Vencimiento</th><th class="text-end">Monto</th></tr></thead>
+                    <tbody>
+                    @foreach (var d in detalle)
+                    {
+                        <tr>
+                            <td>@d.Socio</td>
+                            <td>@d.Periodo</td>
+                            <td>@d.Vencimiento.ToString("dd/MM/yyyy")</td>
+                            <td class="text-end">@d.Monto.ToString("N2")</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>
